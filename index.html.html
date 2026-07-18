@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy Birthday, Bro 💙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Quicksand:wght@400;500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#050914;
+    --navy:#0a1128;
+    --navy-soft:#101a35;
+    --gold:#e8bf6a;
+    --gold-bright:#ffd67e;
+    --blue:#6fc3ff;
+    --blue-soft:#9fdcff;
+    --white:#f6f4ee;
+    --heart:#ff8fb3;
+    --glass:rgba(255,255,255,0.06);
+    --glass-border:rgba(232,191,106,0.35);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    background:var(--navy-deep);
+    color:var(--white);
+    font-family:'Quicksand', sans-serif;
+    overflow:hidden;
+    overscroll-behavior:none;
+  }
+  #app{position:relative; width:100vw; height:100vh; height:100dvh; overflow:hidden;}
+
+  /* ---------- Ambient background: stars ---------- */
+  #stars{position:fixed; inset:0; z-index:0; pointer-events:none;}
+  .star{
+    position:absolute; border-radius:50%;
+    background:var(--white);
+    animation:twinkle var(--dur) ease-in-out infinite;
+    opacity:.3;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:.15; transform:scale(1);}
+    50%{opacity:1; transform:scale(1.4);}
+  }
+  #nebula{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 15%, rgba(111,195,255,0.10), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 85% 80%, rgba(232,191,106,0.10), transparent 60%);
+  }
+
+  /* ---------- Loader ---------- */
+  #loader{
+    position:fixed; inset:0; z-index:999;
+    background:var(--navy-deep);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px;
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #loader.hide{opacity:0; visibility:hidden; pointer-events:none;}
+  .loader-ring{
+    width:56px; height:56px; border-radius:50%;
+    border:2px solid rgba(232,191,106,0.2);
+    border-top-color:var(--gold-bright);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .loader-text{
+    font-family:'Playfair Display', serif; font-style:italic;
+    color:var(--gold-bright); letter-spacing:.05em; font-size:15px;
+    opacity:.85;
+  }
+
+  /* ---------- Pages track ---------- */
+  #track{
+    position:absolute; inset:0; z-index:2;
+    display:flex;
+    width:900vw;
+    height:100%;
+    transition:transform .85s cubic-bezier(.65,0,.35,1);
+    will-change:transform;
+  }
+  .page{
+    position:relative;
+    width:100vw; height:100%;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:28px 22px 90px;
+    text-align:center;
+    flex-shrink:0;
+  }
+
+  h1,h2,h3{font-family:'Playfair Display', serif; margin:0; font-weight:700;}
+  .eyebrow{
+    font-size:13px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--blue-soft); opacity:.85; margin-bottom:14px; font-weight:600;
+  }
+  .glow-text{
+    color:var(--gold-bright);
+    text-shadow:0 0 18px rgba(255,214,126,.55), 0 0 40px rgba(255,214,126,.25);
+  }
+
+  /* buttons */
+  .btn{
+    font-family:'Quicksand', sans-serif;
+    font-weight:700; font-size:15px; letter-spacing:.03em;
+    color:var(--navy-deep);
+    background:linear-gradient(135deg, var(--gold-bright), var(--gold));
+    border:none; border-radius:999px;
+    padding:15px 34px;
+    cursor:pointer;
+    box-shadow:0 0 24px rgba(232,191,106,.45), 0 6px 18px rgba(0,0,0,.35);
+    transition:transform .25s ease, box-shadow .25s ease;
+    touch-action:manipulation;
+  }
+  .btn:active{transform:scale(.96);}
+  .btn:hover{box-shadow:0 0 34px rgba(255,214,126,.65), 0 6px 18px rgba(0,0,0,.35);}
+  .btn.ghost{
+    background:transparent; color:var(--blue-soft);
+    border:1.5px solid rgba(111,195,255,.5);
+    box-shadow:0 0 16px rgba(111,195,255,.15);
+  }
+  .btn:disabled{opacity:.35; filter:grayscale(.4); cursor:not-allowed; box-shadow:none;}
+  .btn-row{display:flex; gap:14px; margin-top:26px; flex-wrap:wrap; justify-content:center;}
+
+  /* glass card */
+  .glass{
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+    border-radius:22px;
+    box-shadow:0 8px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+
+  /* typewriter */
+  .tw{display:inline-block; white-space:pre-wrap; word-break:break-word;}
+  .tw-cursor{display:inline-block; width:2px; background:var(--gold-bright); margin-left:2px; animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  /* progress dots */
+  #dots{
+    position:fixed; left:0; right:0; bottom:22px; z-index:50;
+    display:flex; justify-content:center; gap:9px;
+    pointer-events:none;
+  }
+  .dot{
+    width:7px; height:7px; border-radius:50%;
+    background:rgba(255,255,255,.22);
+    transition:all .35s ease;
+  }
+  .dot.active{
+    background:var(--gold-bright);
+    box-shadow:0 0 10px rgba(255,214,126,.9);
+    width:20px; border-radius:5px;
+  }
+
+  /* music toggle */
+  #musicBtn{
+    position:fixed; top:18px; right:18px; z-index:60;
+    width:46px; height:46px; border-radius:50%;
+    background:var(--glass); border:1px solid var(--glass-border);
+    backdrop-filter:blur(10px);
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px; cursor:pointer; color:var(--gold-bright);
+    transition:transform .2s ease;
+  }
+  #musicBtn:active{transform:scale(.9);}
+  #musicBtn.playing{animation:pulse-music 1.6s ease-in-out infinite;}
+  @keyframes pulse-music{
+    0%,100%{box-shadow:0 0 0 rgba(232,191,106,.5);}
+    50%{box-shadow:0 0 16px rgba(232,191,106,.7);}
+  }
+
+  /* -------- floating decorations -------- */
+  .float-layer{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1;}
+  .heart-f{
+    position:absolute; bottom:-10%; font-size:18px; color:var(--heart);
+    opacity:.75; animation:floatUp linear infinite;
+    filter:drop-shadow(0 0 6px rgba(255,143,179,.6));
+  }
+  .spark-f{
+    position:absolute; color:var(--gold-bright); opacity:.8;
+    animation:floatUp linear infinite;
+    font-size:14px;
+  }
+  @keyframes floatUp{
+    0%{transform:translateY(0) translateX(0) rotate(0deg); opacity:0;}
+    10%{opacity:.9;}
+    90%{opacity:.7;}
+    100%{transform:translateY(-115vh) translateX(var(--drift,20px)) rotate(180deg); opacity:0;}
+  }
+  .balloon{
+    position:absolute; bottom:-15%; width:34px; height:44px; border-radius:50% 50% 50% 50%/58% 58% 42% 42%;
+    animation:balloonUp linear infinite;
+    opacity:.9;
+  }
+  .balloon::after{
+    content:''; position:absolute; left:50%; top:100%; width:1px; height:26px;
+    background:rgba(255,255,255,.35); transform:translateX(-50%);
+  }
+  @keyframes balloonUp{
+    0%{transform:translateY(0) translateX(0);}
+    50%{transform:translateY(-60vh) translateX(18px);}
+    100%{transform:translateY(-125vh) translateX(-10px);}
+  }
+
+  /* confetti */
+  .confetti-piece{
+    position:absolute; top:-5%; width:8px; height:14px;
+    animation:confettiFall linear forwards;
+    opacity:.95;
+  }
+  @keyframes confettiFall{
+    0%{transform:translateY(0) rotate(0deg); opacity:1;}
+    100%{transform:translateY(112vh) rotate(540deg); opacity:.2;}
+  }
+
+  /* ================= PAGE SPECIFIC ================= */
+
+  /* Page 1 — welcome */
+  #page1 .ring{
+    width:110px; height:110px; border-radius:50%;
+    border:1px solid rgba(232,191,106,.35);
+    display:flex; align-items:center; justify-content:center;
+    margin-bottom:26px;
+    position:relative;
+  }
+  #page1 .ring::before{
+    content:''; position:absolute; inset:-14px; border-radius:50%;
+    border:1px dashed rgba(111,195,255,.25);
+    animation:spin 22s linear infinite;
+  }
+  #page1 .ring span{font-size:38px;}
+  #page1 h1{font-size:clamp(20px,6.4vw,30px); line-height:1.4; max-width:340px;}
+
+  /* Page 2 — photo reveal */
+  .photo-frame{
+    width:min(58vw, 230px); height:min(58vw, 230px);
+    border-radius:50%;
+    padding:6px;
+    background:conic-gradient(from 0deg, var(--gold-bright), var(--blue), var(--gold-bright));
+    animation:spin 6s linear infinite;
+    margin:18px auto 22px;
+    box-shadow:0 0 40px rgba(232,191,106,.35);
+  }
+  .photo-frame-inner{
+    width:100%; height:100%; border-radius:50%;
+    background:var(--navy); display:flex; align-items:center; justify-content:center;
+    animation:spinback 6s linear infinite;
+    overflow:hidden;
+    border:3px solid var(--navy-deep);
+  }
+  @keyframes spinback{to{transform:rotate(-360deg);}}
+  .photo-frame img{width:100%; height:100%; object-fit:cover; display:block;}
+
+  /* Page 3 — countdown */
+  #countNum{
+    font-family:'Playfair Display', serif; font-weight:700;
+    font-size:clamp(70px, 26vw, 130px);
+    color:var(--gold-bright);
+    text-shadow:0 0 40px rgba(255,214,126,.6);
+  }
+  .count-emoji{font-size:clamp(30px,10vw,46px); margin-top:6px;}
+  #countBurst{font-size:clamp(30px,8vw,44px); display:none;}
+
+  /* Page 4 — message card */
+  .msg-card{
+    max-width:420px; padding:30px 26px; text-align:left;
+  }
+  .msg-card p{margin:0 0 12px; line-height:1.65; font-size:15px; color:#e9e6dd;}
+  .msg-signoff{color:var(--gold-bright); font-weight:700; margin-top:6px;}
+
+  /* Page 5 — gifts */
+  .gift-row{display:flex; gap:16px; flex-wrap:wrap; justify-content:center; max-width:420px;}
+  .gift{
+    width:104px; height:104px; border-radius:18px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px; cursor:pointer; position:relative;
+    background:linear-gradient(160deg, rgba(232,191,106,.16), rgba(111,195,255,.10));
+    border:1px solid var(--glass-border);
+    transition:transform .3s ease;
+  }
+  .gift.opened{
+    background:transparent; border-color:transparent; cursor:default;
+  }
+  .gift:not(.opened):active{transform:scale(.93);}
+  .gift-msg{
+    font-size:12.5px; line-height:1.45; padding:8px;
+    color:var(--blue-soft); display:none;
+  }
+  .gift.opened .gift-msg{display:block;}
+  .gift.opened .gift-icon{display:none;}
+  .gift-pop{animation:popOpen .5s ease;}
+  @keyframes popOpen{
+    0%{transform:scale(1);}
+    40%{transform:scale(1.18) rotate(-4deg);}
+    100%{transform:scale(1);}
+  }
+
+  /* Page 6 — memory */
+  .memory-card{padding:22px; max-width:300px;}
+  .memory-card img{
+    width:100%; border-radius:14px; display:block;
+    border:1px solid var(--glass-border);
+  }
+
+  /* Page 7 — final cake */
+  .cake-wrap{position:relative; margin:14px 0 8px;}
+  .cake{
+    width:150px;
+  }
+  .candle-flame{
+    animation:flicker 1.1s ease-in-out infinite;
+    transform-origin:center bottom;
+  }
+  .candle-flame.off{animation:none; opacity:0;}
+  @keyframes flicker{
+    0%,100%{transform:scaleY(1) scaleX(1); opacity:1;}
+    50%{transform:scaleY(1.15) scaleX(.9); opacity:.85;}
+  }
+  .cake-label{
+    font-family:'Playfair Display', serif; font-weight:700; font-style:italic;
+    font-size:11px; fill:var(--navy-deep);
+  }
+
+  /* Page 8 — secret */
+  .secret-box{
+    width:120px; height:120px; border-radius:20px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:46px; cursor:pointer;
+    background:radial-gradient(circle at 30% 20%, rgba(232,191,106,.25), rgba(10,17,40,.2));
+    border:1.5px solid var(--glass-border);
+    box-shadow:0 0 26px rgba(232,191,106,.25);
+    animation:secretPulse 2.4s ease-in-out infinite;
+  }
+  @keyframes secretPulse{
+    0%,100%{box-shadow:0 0 18px rgba(232,191,106,.22);}
+    50%{box-shadow:0 0 34px rgba(232,191,106,.5);}
+  }
+  .secret-box:active{transform:scale(.94);}
+  #secretMsg{
+    max-width:340px; padding:26px 24px; margin-top:22px;
+    opacity:0; transform:translateY(14px);
+    transition:opacity .7s ease, transform .7s ease;
+  }
+  #secretMsg.show{opacity:1; transform:translateY(0);}
+  #secretMsg p{line-height:1.6; font-size:14.5px; color:#e9e6dd;}
+
+  /* Page 9 — final signature */
+  .signature{
+    font-family:'Great Vibes', cursive;
+    font-size:clamp(32px,9vw,48px);
+    color:var(--gold-bright);
+    text-shadow:0 0 18px rgba(255,214,126,.5);
+    margin-top:6px;
+  }
+  .sign-fade{opacity:0; animation:fadeInUp 1.4s ease forwards;}
+  @keyframes fadeInUp{
+    from{opacity:0; transform:translateY(16px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  @media (max-width:340px){
+    .msg-card{padding:22px 18px;}
+    .gift{width:92px; height:92px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">preparing something special…</div>
+</div>
+
+<div id="app">
+  <div id="nebula"></div>
+  <div id="stars"></div>
+  <div id="fxLayer" class="float-layer" style="z-index:5;"></div>
+
+  <button id="musicBtn" title="Music On / Off">🎵</button>
+
+  <div id="track">
+
+    <!-- PAGE 1 : WELCOME -->
+    <section class="page" id="page1">
+      <div class="float-layer" id="p1float"></div>
+      <div class="ring"><span>✨</span></div>
+      <div class="eyebrow">A Little Secret</div>
+      <h1><span class="tw" id="tw1"></span></h1>
+      <div class="btn-row" id="p1btnRow" style="opacity:0; transition:opacity .6s ease;">
+        <button class="btn" onclick="goTo(1)">🎁 Open The Surprise</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2 : PHOTO -->
+    <section class="page" id="page2">
+      <div class="eyebrow glow-text">This Surprise Is Especially For</div>
+      <div class="photo-frame">
+        <div class="photo-frame-inner">
+          <img src="data:image/jpeg;base64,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" alt="Bhai Faris">
+        </div>
+      </div>
+      <h2 style="font-size:clamp(22px,7vw,30px); color:var(--white);">Faris Wahab</h2>
+      <p style="max-width:300px; color:var(--blue-soft); margin-top:10px; font-size:14px;">
+        The Best Brother, The Strongest Support &amp; A Truly Special Person 💙
+      </p>
+      <div class="btn-row"><button class="btn" onclick="goTo(2)">Next ➡️</button></div>
+    </section>
+
+    <!-- PAGE 3 : COUNTDOWN -->
+    <section class="page" id="page3">
+      <div id="countdownWrap">
+        <div class="eyebrow">Get Ready</div>
+        <div id="countNum">3</div>
+        <div class="count-emoji" id="countEmoji">🎈</div>
+      </div>
+      <div id="countBurst">
+        <h1 class="glow-text" style="font-size:clamp(28px,9vw,42px);">🎉 HAPPY BIRTHDAY BRO 🎉</h1>
+        <div class="btn-row"><button class="btn" onclick="goTo(3)">Next Surprise ➡️</button></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 : MESSAGE -->
+    <section class="page" id="page4">
+      <div class="eyebrow">From My Heart</div>
+      <div class="glass msg-card">
+        <p class="tw" id="tw4"></p>
+      </div>
+      <div class="btn-row" id="p4btnRow" style="opacity:0; transition:opacity .6s ease;">
+        <button class="btn" onclick="goTo(4)">Next 💙</button>
+      </div>
+    </section>
+
+    <!-- PAGE 5 : GIFTS -->
+    <section class="page" id="page5">
+      <div class="eyebrow">Open Each One</div>
+      <h2 style="font-size:clamp(19px,6vw,24px); margin-bottom:20px;">🎁 Three Small Surprises</h2>
+      <div class="gift-row">
+        <div class="gift" data-gift="1" onclick="openGift(this)">
+          <span class="gift-icon">🎁</span>
+          <span class="gift-msg">A brother like you is truly a blessing. 🤍</span>
+        </div>
+        <div class="gift" data-gift="2" onclick="openGift(this)">
+          <span class="gift-icon">🎁</span>
+          <span class="gift-msg">No matter how much we fight or tease each other, you'll always be one of my favorite people. 😄💙</span>
+        </div>
+        <div class="gift" data-gift="3" onclick="openGift(this)">
+          <span class="gift-icon">🎁</span>
+          <span class="gift-msg">You are not just my brother… you're my forever protector &amp; supporter. 🥹💙</span>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn" id="p5next" onclick="goTo(5)" disabled>Next Surprise ➡️</button></div>
+    </section>
+
+    <!-- PAGE 6 : MEMORY -->
+    <section class="page" id="page6">
+      <div class="eyebrow">📸 A Special Memory</div>
+      <div class="glass memory-card">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAUGBgsICwsLCwsNCwsLDQ4ODQ0ODg8NDg4ODQ8QEBARERAQEBAPExITDxARExQUExETFhYWExYVFRYZFhkWFhIBBQUFCgcKCAkJCAsICggLCgoJCQoKDAkKCQoJDA0LCgsLCgsNDAsLCAsLDAwMDQ0MDA0KCwoNDA0NDBMUExMTnP/CABEIAM4AzgMBIgACEQEDEQH/xAB2AAACAwEBAQEAAAAAAAAAAAACAwEEBQAGBwgQAAIBAgQDBwIDCAMAAAAAAAABAgMRBBASISAwMRMiQEFRYXEFFDKBsSNCUGJwcpGhgsHhEQACAQMDAwUBAQEBAAAAAAAAAREQITFBUWEgcYGRobHB8NHhMPH/2gAMAwEAAgADAAAAAfNuXJeOHFZn9ox0yNsOZE8EHMynmARRxdPAXcXE9Fgl3XIJtJqq64PWai42lQpbGaNi3lnSz7EFBxYOTKVJhozKzHinkrTL7HUyhtmaLpiy2s002ZQbEkcHI37ufbfnvpPCRwBnsnYJoO5bC6SQBM0CXhU7CI00L5c2+NIcejVRfga5kEjeuUbz8+eE2psWKrmV3SDCVg9PZOmxqncoyFhJi1VaQecRYQO8Nr1Hqk2/l/fY9sT/AD5U+6+SNXzqz6zzTEFaz9V+eVx125lYrL1OSNgGQYRR2TpsNZStrFdK28ie7ITcCNf1PrvJeopam5s5Gyt3Z2vUkMablws74Lq3a2vhWn1nW82xXew1ZR2URY89Bxk68ms5FnAMjLqu4D6SPQcm7t5u751N+qVCw7vc7HibSWaHpPgno25g167NXFtvpvdVuOqMZWsVlxJZcpLK04S+OKsNhcMR7Lx9wLPp71ry1W97n0Pl9pV6hPp6RMy2r9FA/LPR6tN2X8mZXZrZNp9RzK9vqzGJc1TmK87yYydixCO7m8npJoLjp93Q2MCk5nsvBehDX97U83QCxlez8PadR+peH9t8ZZmZzEM0UWGV2Eqy+q9tezYrWH1PKDZq5W53BEMPgjpM5V0Rp+fFdvaveZ0QZ7luVvV7tEsj0pUq/wA+1ci3ntNRvBza7WKsuq2GV7l9WvZyvG0NKtn7WaJqTenu0+iKBrZCq2hXB9XpEH63ofENAvds8V0VylZWVMNRSDjQwl2b+bqvp7dvPsPw/LCBU97ODQcuymoSJLl2D46pD0MrI0qS3LcNmO4IiQOQ6YbK5mGkkpC7q41+xS2H5TXZ2M6joU9V+ItQ2GkmYdYdROV36bYJcqnoOvMwtsqNsTX4O4mcHdDCTM9bsZzGJ1HZLGIOuNOtbKQ6HMJXdDoCJ51iicg6YVItUa4mWoESjjVxz3dHdMd3ESunnEiZH//aAAgBAQABBQKOUib5yFnqFlJZRHKxOpx2LcaEzUNiI5SWWolPkvK/FfNERDLEpcm5KZvlbJMT4kJl8nmuCxIbGXLimdRpoTNRF34FykJFSp3pF8rZxdxqxCNy2/O1WVhiVzs2dmzsx08lI1bQLWIxOzLcvyywlJCpohSiKjFlfAxkP6bvU+nEqEokBbkVlKJbJclrLDMiQIjJDRKgpxULSihZuOS5Mllh4aSJAiMcRxIIxMf2qyWbjyYRcnXp2KMNcpRJYtUh/U5kfqskYfHKoTr2PvqZRqxmVpap8duOCfZ1JuUcFRtOUdRWwrEponhmYOhpl9VWlRgmYRShLNZXGxZ6S3BgJ3VXCb0Jd9dVFSU8BEhg1EtZ4yj2i7CWqrRjTo5ovybFjD1OznXjtGT1SncpTEyrKyhu5Gk+ovTh87l81yYp/bT2UKm9JkWYm+h4mtF0cbKZBH1eryFyaFSP2890jDVblfGdkfezkuzlUMNOdB0q0ZwxdTtKnEhchEZuJ25GRRnvTgpueHpEsPRPsdUdf29HiQiMRrigrk981IhU0mG748I2SwEr0YSoxxVbXLiRCIkWJLhl3UNcFGtoI4+V1jt8Ti9UOOBDJEh5LcUdA3nJcCLF+NEBMuIZIjHULuDeTzks0h8hERMuLLRqHsN8DWnNqxYjtyUJlzUIW5Oekc75XLl8kt2hq+TEr8hMUjUahM/CpS1PguJklcUr5PK9nNci5c1ECpO+d+C5cZfNkXyrkpc15y5X/9oACAEDAAE/AXuzD0bbvK5cuXymSTFS9SezKM9ijStuNly51IUmdj7jpehKI4jZVRDbKTynV0lGO0brd7iWbt5lVennlNDykMavb5IlOjqHh7eY6LJq3UxG36lWu77Cqah5MsaSMih0JZY7yMTU1MkhS0infJlijS1tIlS7OyvcjFpbHe9WN2W5iZX3ZJE4kokYWLCbFIpT0tMxW+iS87lCWqKFErOyMZFDRKI4EjSaDSaSN3bfZMoOw6i6GInJL5KktTGiSJomRdyxY6uwltYi7EH7XMbU2Xd0lv8AY0SRNFerboUpWYic9Pz5IhH/ANIS8stTiVJa8mhor7IqR3LbnbW2W7IR831Ndj3ITuSllYsOJXhclRJRKVDR8+ZYlTI7beoro9zz9n0LFixKnclRIQ8/8FixYlC4lcRb/Qs7Gk//2gAIAQIAAT8BQ5ZrgWVxEkX4EXNRqExPKI+BcVN5R451bCr+wqqIzTKXUjEtx1SIyBQWyfqLK3BN2NezI2fU29C12dmRVkl6CEXzsVI3RHe+TZFFPdxXvlHJcPm/kmiMWWMOu98ZIREtnYcbkoj2fUv73KMbK/qIRERYYllJZOCYqKzTIZIccrZSXDcpsuXHIuKQ9+C5cuKQpjeVy4pFx8Vz/9oACAEBAAY/Av6FO3Hvndc9+KedzodDojbbLY6eKsST8nbwV+RU/u59krm6Esumo2SN1n+I2ZJ+snz1puu9vb8rGir1XRm/ll0Fpat6dCP7z87epuK37zOrv7IbjLaKv+XgHD3ujVKXqP3S/TP0L5J+h0XyVWutuvz4BN9Oj+GON3L0l+gn7IT4be2T/maXgYyTd7tfkR/tXA7dS5e2UIf8v+vAxjffvfrwJdWdUi11/lHeV0al0JP32/LwDy28z2ybkfhRs3H4Z3KjuafN7+G6nU6jk/A24+oy3l4Dfr4nbx3t/APjxd/FW/gv/9oACAEBAQE/IcKNH/ZQotG4ovIpxQoTEyQQQRU+oqhiUypVBq44oc6ISIIqqobkrclOqYhPUDuqQJCRBBFHAkwPkRHdjfYwQrgnohCQh6D6RBKkUq8JXze0IY7UK8sHlr5M4iImqBKBipToh0QhVqLBrtPbYihZGGMRRVjF01dImpblmgmCaIQhCGQIVUOS2RZL3VhnqNa1xbItgbapj0NQMXIr0Wn4HlRt8sUUElDgIQh0XQxv0GTHpRq7I/aBtAqu7wYdJbYNdgjV5LyJTQjq2CoYqIVUy8a8j7KRr0PQtFqhkdmDvRXKtFD6JJJEyJjWvgeiYe9D9MpSj3UJjCZmkkOi6JFdptkpGLLFFnbU7hESS2G0J29ESHAW0Diw+1iwp3ELew1O6ChtThbnKY8SJiYmJiY2OB9CSSR+Y1vKyYSJPEtjsix39iQ2S8Qkm8BVqyViD5mG/UeyTEpIrapi0D7eGRWTbF4SX9GqV1NpIjiZJVFyWHDnGzT1JExMYT6CQ0mMOIyaT/onms/ePUZoEp6KUvIpLefiBIuIgPNtTLZmpm+WJUM5UJ+qgUNpD2pGV4s7myT9SRMTGEJEIkkkkYwwiRbXOtHKyuUSKYDTrrLTAlg/QkJhaqjILc6S9fixCT9Bpn6ExMTFQQqJJJJJJJJLQitfQ1YSXrc76joJ4rqM3BdeCcYSWVqRkr02TJEmePlvh9iYmJkiEKiSSSSSSaORVzNd2+hmnWLdhlnVfRi6iXRc9kJlaOYmENiEc3X61MCHz6Mfm/wX3lWdmFExMQhOo6SSSSSfANbY2GmcMt0yFyGQgV7ZWjckyDF2myGp8iuJBXTShrYdgd6S7WXqTIhCEKrJRdJpJOvhXZJnHoN0gIjLW54QqDb7B7NkTUY6EJidVEYUH0Jzde9J6MTGvKLw2guUwht7cT0JkiYtEmAtSNoV2Juu9qHMmmuuhhJlyOXTIn0Mg1KDWheXoiCRc9WT0suJ0hvSKbXpJJJJInS1FFiRSbLVjJYVlXSIP0YE5O+CZFNi/YduiSSRMemigxegUvwtx2ZNCCGaKAgxqsCQspEXn3Kskkkk1BBUCeTyPkZJNJFS+QsGoyqbxGejSa9MkiYgiguphLBJNEkkiCmLqsimfZixcSIO3RNJJJoiUL/hImSO1x0SJwzL/hNP/9oADAMBAQIBAwEAABDIYvebyOVzaZsGAWL501OK9XfUkkcHq+ki8E9VQQ0vnH+PX/DWiTDIWVNQxL4D/cAPru3uPMp2hJUsohG+IDYIMy/H/Je+h0TAjkjmY4UGSRrOPiHgMkoGgf5GuACEyxgFiHKQmV4VbdDWYykGjtdi/L7Oh2yub9DDD1+TOO7/AP/aAAgBAwEBPxBW1JSNX2CaLBK6GxrDTFRIeQlC7ivSZRh2K5AU2khuIMpHKzUCEWiVk5ixTbNhJC6FCuypzPBEQYFg3gRNaExs9hkjLCbVltNSoSvNEKZiaBpLmPb9jS4YS2EKXml4EHIxLS5GspTMEGMjZfFJjCFExRHl3PZXfsKe1PEqGuGKjCk//AdOl9BytmCaXvQlMqRuLcitVBErxns7P2NmJPoM3ReNImIfhNSWj3TtXoOlUbA2wU9LFstxZ7uCwMWOfoff006dCqtRocNvbZdzIXLQtylbkbYRk+8i1POXQJOgNgL0Ihq2DL/i5GJS7t3bk1HhiFiMfGXMDVTvBrZlgsJEvou/PByzZbz/AIi58otELp4f7UxHle6LVuxAw6wSaEeMvCFJLu+WY7DMuCTtnCsnYm3s1r+0Zt5E2d3g9VVdM4SVz/wQ6LQoeVj+C6fpHNR3IwXRZ//aAAgBAgEBPxAaFFRAlUmM40WJEIaohJQSMC6iELPVLM6UYVEIVqSyQaowLoJLRCRAlXKhC11IJSWCrC9j0AzB2iECwQWGcUEh6iIoll5XdFgRDLNJ+2BMYTF6fnFudhhJxYgSo9k+cCYw9DhVahbTR4yq5YYYtHNCEgjVVNNJgql5JiSvg7F5xqQiQiSRVNRJKIBsthwyNOiQjqk1IBwomkkidP8A/9oACAEBAQE/EFECEJB0YqNDE+hVFgSE0XgX0MzEQmEhs3QGIFKlBFIFQ4tUHVVCREdFOckyKSDpNECCFhr0HE9TSNOidcZbEuPA0mBOLQ7iqKYwzgTnN9hllha+CFAtQU0dyGGsb1R6iONGLhtdCTiuxpEKjGMvJvQTem5Em459jZhkksLJcFqdRHXWWayT2S9i0MSyXhJticCrcPamalqEjGYhBRCBFJBwL4i+ruaGgfBgbiVwchshNie32f8Ap2Cn9GJct+bIcAuViiarUKLcQWlUaGRDdsgSS75nM+TA8CxDYacTJd3NOvBoGRpyHqLCiaxvXh/TtxC/Gg5TOYRJLVIx6VpS4qUKr81oLjd3a/2Tdc7i2GWQulAuBZr4yFLOwWTpb+BM00vcPmlfJoCRFF4WhJiJIlJOSapkIIYYQ2hTT7FwuZFKlHDuTriLedSQJdDIHZIxA+ySuSXOc+bX0QUORNNwtRkJiEIMsaQy9+uNjdPqE2xOCZGKKjIiaJbikzAjQY3/AAN0QRRQMzFQhMbGM4P3SN3suWY4HKyjl30NsnISpskIpHm8Hm7J9zJcEs8g/wAHDhZ8l7VBXkgPqRnHkaSOE9ext8i8qXsuq6FRcaQ7YgQnQwxdjPTe0JeLFyflIG+xyiXufRZGoulhTa0/ZHVh+TAfIc+g8iZXPQS1onEjO0gC+UeA1DPkQegFXHOsztp2Nl2ALW+mysJDIY0QXoMEhhsTnH5GwDgh07vkDTUIbWJQSdsMm7srS9IZckTDmYsGUzEUrZUxN8oNCrQnM9/AkTvsJi6FEA5iCoVeyyYlj0LdZ5TZgfokGxRI08gtxmGUvEB/A+YwevJLFxC5GAwhmpPvBCUpCJGkLVw/Tp/bplCDdFVN17LGpg4aR4TbY0WBMkEx2LiuOWpdZUk7tpgufaMHowx663vaus50XHY5NUk8D0Xv0MFBx6VH1/pnwLgziR/zC4lz5CPc4cLViZLd7C0Mtr0p8msqB9HAjMWlesCdP0Uw95WLZZZzlon7G+yBWkE6gw9JqjfUB7eD3LrTzfAopJxWJ0a4Tc7s9NpFJNQ1alsJ9UvRMRWc9qiGbsSnWWRfkQ2A12T3hNm3l3Ywww44xcNFoWCaG6Ln+ZC8jsG+noN1JYyzQnSsxFkec5Za0fkgxHuPokBcDT8CYmJjVq8niRCDkIKJJp6s/V4GZSzRKCsxzo0PJAItOxrDue7GpLz1LriYmJ0FRSMsQgwlFhjYkIbMJC+1pLV+2NZFR9oSNCYvkWUnA7BaITExMTFQOWECo2hJVCOOMmDkbMHuvtshz3IFfyUWzCYopEzJ22Vl2RPQEFQOR1O2MP2H/wAFyQGj035e7J8IQgvzckYbbD+DFYNMs7ZMl+eHuhNlDKTV6G9fAkmnoSSJ1F0RuehZEaE88Igmnk/NWOpbxoIKpmkkaCFF2+6REjkfRBaS0spsc+O1+MEk9IKkgq+gKY7NWHjxLZCoTRBSyFbM+iBFmRDPezw/9HE36uRDjHkSSST1ihBf4Jeh93XXQEREguaD3Io9U8BOUhYdifbwXIJJJokQRRQdiv50zBNTVcdkjyh5GlFynYUlStfddciEn//Z" alt="Bhai Faris">
+        <p style="margin:14px 0 2px; font-size:14px; color:var(--blue-soft);">Some people make life special just by being a part of it. 💙</p>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="goTo(6)">Next 🎂</button></div>
+    </section>
+
+    <!-- PAGE 7 : FINAL CAKE CELEBRATION -->
+    <section class="page" id="page7">
+      <div class="float-layer" id="p7float"></div>
+      <h1 class="glow-text" style="font-size:clamp(26px,8.5vw,38px); margin-bottom:6px;">🎉 Happy Birthday 🎉</h1>
+      <div class="eyebrow" style="margin-bottom:4px;">Bhai Faris</div>
+      <div class="cake-wrap">
+        <svg class="cake" viewBox="0 0 200 170" id="cakeSvg">
+          <ellipse cx="100" cy="152" rx="82" ry="12" fill="rgba(0,0,0,.35)"/>
+          <rect x="35" y="95" width="130" height="48" rx="8" fill="#8a4b6b"/>
+          <rect x="35" y="95" width="130" height="10" fill="#f3d3e0"/>
+          <rect x="48" y="55" width="104" height="46" rx="8" fill="#6fc3ff"/>
+          <rect x="48" y="55" width="104" height="9" fill="#eaf7ff"/>
+          <rect x="72" y="30" width="56" height="30" rx="7" fill="#e8bf6a"/>
+          <text x="100" y="50" text-anchor="middle" class="cake-label">BRO 💙</text>
+          <g id="candles">
+            <rect x="94" y="8" width="5" height="22" rx="2" fill="#fff"/>
+            <ellipse class="candle-flame" cx="96.5" cy="6" rx="4" ry="7" fill="#ffd67e"/>
+            <rect x="74" y="14" width="5" height="16" rx="2" fill="#fff"/>
+            <ellipse class="candle-flame" cx="76.5" cy="12" rx="3.5" ry="6" fill="#ffd67e"/>
+            <rect x="118" y="14" width="5" height="16" rx="2" fill="#fff"/>
+            <ellipse class="candle-flame" cx="120.5" cy="12" rx="3.5" ry="6" fill="#ffd67e"/>
+          </g>
+        </svg>
+      </div>
+      <div class="btn-row">
+        <button class="btn" id="wishBtn" onclick="makeWish()">🕯️ Make A Wish</button>
+      </div>
+      <div id="wishText" class="glow-text" style="margin-top:14px; font-size:16px; display:none;">✨ Make A Wish, Bro! ✨</div>
+      <div class="btn-row"><button class="btn ghost" onclick="goTo(7)">Continue ➡️</button></div>
+    </section>
+
+    <!-- PAGE 8 : SECRET -->
+    <section class="page" id="page8">
+      <div class="eyebrow">One Last Thing…</div>
+      <h2 style="font-size:clamp(18px,5.6vw,22px); max-width:300px; margin-bottom:20px;">There's a hidden surprise waiting 👀</h2>
+      <div class="secret-box" onclick="unlockSecret()" id="secretBox">🔐</div>
+      <div class="glass" id="secretMsg">
+        <div style="font-size:26px; margin-bottom:8px;">🤫💙</div>
+        <p><strong>Secret Message For My Bro</strong></p>
+        <p>No matter how old we grow, no matter how much we fight or tease each other, you will always be my special Bro. You are truly irreplaceable. 🥹💙🫶✨</p>
+      </div>
+      <div class="btn-row"><button class="btn" onclick="goTo(8)">Final Message ➡️</button></div>
+    </section>
+
+    <!-- PAGE 9 : SIGNATURE -->
+    <section class="page" id="page9">
+      <div class="float-layer" id="p9float"></div>
+      <h1 class="glow-text sign-fade" style="font-size:clamp(24px,7.5vw,32px);">🎉 Happy Birthday Bro 🎉</h1>
+      <p class="sign-fade" style="animation-delay:.3s; max-width:320px; color:#e9e6dd; margin-top:14px; line-height:1.6; font-size:14.5px;">
+        May Allah bless your life with happiness, success, good health, peace and endless blessings. 🤲✨
+      </p>
+      <p class="sign-fade" style="animation-delay:.6s; color:var(--blue-soft); margin-top:8px; font-size:14px;">Love You, Bro! 🥰💙</p>
+      <div class="sign-fade" style="animation-delay:1s; margin-top:26px;">
+        <div style="font-size:13px; color:var(--blue-soft); letter-spacing:.04em;">With lots of love, prayers and best wishes 💙✨</div>
+        <div class="signature">From: Your Sister</div>
+        <div style="font-size:20px; margin-top:6px;">🥰💌</div>
+      </div>
+    </section>
+
+  </div>
+
+  <div id="dots"></div>
+</div>
+
+<script>
+/* ================= NAV ================= */
+const track = document.getElementById('track');
+const TOTAL = 9;
+let current = 0;
+
+const dotsEl = document.getElementById('dots');
+for(let i=0;i<TOTAL;i++){
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  dotsEl.appendChild(d);
+}
+function updateDots(){
+  [...dotsEl.children].forEach((d,i)=> d.classList.toggle('active', i===current));
+}
+
+function render(){
+  track.style.transform = `translateX(-${current*100}vw)`;
+  updateDots();
+  onPageEnter(current);
+}
+
+function goTo(){
+  if(current < TOTAL-1){ current++; render(); }
+}
+window.goTo = goTo;
+
+/* swipe support */
+let touchStartX = null;
+document.getElementById('app').addEventListener('touchstart', e=>{
+  touchStartX = e.touches[0].clientX;
+}, {passive:true});
+document.getElementById('app').addEventListener('touchend', e=>{
+  if(touchStartX===null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  touchStartX = null;
+}, {passive:true});
+
+/* ================= TYPEWRITER ================= */
+function typewrite(el, text, speed, onDone){
+  el.textContent = '';
+  const cursor = document.createElement('span');
+  cursor.className = 'tw-cursor';
+  let i = 0;
+  function step(){
+    if(i <= text.length){
+      el.textContent = text.slice(0,i);
+      i++;
+      setTimeout(step, speed);
+    } else if(onDone){ onDone(); }
+  }
+  step();
+}
+
+/* ================= STARS ================= */
+function buildStars(){
+  const wrap = document.getElementById('stars');
+  const n = 70;
+  for(let i=0;i<n;i++){
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random()*2 + 1;
+    s.style.width = size+'px';
+    s.style.height = size+'px';
+    s.style.left = Math.random()*100+'%';
+    s.style.top = Math.random()*100+'%';
+    s.style.setProperty('--dur', (Math.random()*3+2)+'s');
+    s.style.animationDelay = (Math.random()*3)+'s';
+    wrap.appendChild(s);
+  }
+}
+buildStars();
+
+/* ================= FLOATING DECOR ================= */
+function spawnHearts(container, count=10, duration=[7,13]){
+  for(let i=0;i<count;i++){
+    const h = document.createElement('div');
+    h.className='heart-f';
+    h.textContent = ['💙','✨','💫'][Math.floor(Math.random()*3)];
+    h.style.left = Math.random()*100+'%';
+    h.style.setProperty('--drift', (Math.random()*40-20)+'px');
+    const dur = Math.random()*(duration[1]-duration[0])+duration[0];
+    h.style.animationDuration = dur+'s';
+    h.style.animationDelay = (Math.random()*dur)+'s';
+    h.style.fontSize = (Math.random()*10+14)+'px';
+    container.appendChild(h);
+  }
+}
+spawnHearts(document.getElementById('p1float'), 8);
+
+/* balloons for final page */
+function spawnBalloons(container, count=8){
+  const colors = ['#e8bf6a','#6fc3ff','#ff8fb3','#9fdcff','#ffd67e'];
+  for(let i=0;i<count;i++){
+    const b = document.createElement('div');
+    b.className='balloon';
+    b.style.left = (Math.random()*90)+'%';
+    b.style.background = `radial-gradient(circle at 35% 30%, #fff3, ${colors[i%colors.length]})`;
+    const dur = Math.random()*6+9;
+    b.style.animationDuration = dur+'s';
+    b.style.animationDelay = (Math.random()*dur)+'s';
+    container.appendChild(b);
+  }
+}
+
+/* confetti burst */
+function confettiBurst(container, count=60){
+  const colors = ['#e8bf6a','#6fc3ff','#ff8fb3','#ffd67e','#f6f4ee'];
+  for(let i=0;i<count;i++){
+    const c = document.createElement('div');
+    c.className='confetti-piece';
+    c.style.left = Math.random()*100+'%';
+    c.style.background = colors[Math.floor(Math.random()*colors.length)];
+    c.style.borderRadius = Math.random()>0.5 ? '50%' : '2px';
+    const dur = Math.random()*2+2.5;
+    c.style.animationDuration = dur+'s';
+    c.style.animationDelay = (Math.random()*0.6)+'s';
+    container.appendChild(c);
+    setTimeout(()=>c.remove(), (dur+1)*1000);
+  }
+}
+
+/* sparkle burst near a point */
+function sparkleBurst(container){
+  for(let i=0;i<16;i++){
+    const s = document.createElement('div');
+    s.className='spark-f';
+    s.textContent='✨';
+    s.style.left = (40+Math.random()*20)+'%';
+    s.style.bottom = '30%';
+    s.style.setProperty('--drift',(Math.random()*60-30)+'px');
+    s.style.animationDuration = (Math.random()*2+2)+'s';
+    container.appendChild(s);
+    setTimeout(()=>s.remove(), 4500);
+  }
+}
+
+/* ================= PAGE ENTER LOGIC ================= */
+const seen = new Set();
+function onPageEnter(idx){
+  if(seen.has(idx)) return;
+  seen.add(idx);
+
+  if(idx===0){
+    typewrite(document.getElementById('tw1'), '✨ A Special Surprise Is Waiting For Someone Very Special ✨', 32, ()=>{
+      document.getElementById('p1btnRow').style.opacity = 1;
+    });
+  }
+  if(idx===2){
+    runCountdown();
+  }
+  if(idx===3){
+    const msg = "Dear Faris Bhai 💙\n\nYou are not just my brother, you are one of the most special blessings in my life.\n\nYou are someone who makes life feel safer, stronger and more beautiful.\n\nWe may fight, argue and annoy each other sometimes 😄 but deep down, you will always have a very special place in my heart.\n\nOn your special day, I pray that Allah blesses you with endless happiness, success, good health, peace and countless beautiful moments.\n\nMay every dream of yours come true. You deserve all the happiness in the world.\n\nHappy Birthday, Faris Bhai! 🎂💙";
+    typewrite(document.getElementById('tw4'), msg, 14, ()=>{
+      document.getElementById('p4btnRow').style.opacity = 1;
+    });
+  }
+  if(idx===6){
+    spawnBalloons(document.getElementById('p7float'), 9);
+    confettiBurst(document.getElementById('fxLayer'), 70);
+    startMusicIfNeeded();
+  }
+  if(idx===8){
+    spawnHearts(document.getElementById('p9float'), 10, [8,14]);
+    confettiBurst(document.getElementById('fxLayer'), 40);
+  }
+}
+
+/* countdown */
+function runCountdown(){
+  const numEl = document.getElementById('countNum');
+  const emojiEl = document.getElementById('countEmoji');
+  const seq = [
+    {n:'3', e:'🎈'},
+    {n:'2', e:'🎁'},
+    {n:'1', e:'🎂'},
+  ];
+  let i = 0;
+  function tick(){
+    if(i < seq.length){
+      numEl.textContent = seq[i].n;
+      emojiEl.textContent = seq[i].e;
+      numEl.style.animation = 'none';
+      void numEl.offsetWidth;
+      numEl.style.animation = 'popOpen .6s ease';
+      i++;
+      setTimeout(tick, 900);
+    } else {
+      document.getElementById('countdownWrap').style.display = 'none';
+      const burst = document.getElementById('countBurst');
+      burst.style.display = 'block';
+      confettiBurst(document.getElementById('fxLayer'), 55);
+    }
+  }
+  tick();
+}
+
+/* gifts */
+let giftsOpened = 0;
+function openGift(el){
+  if(el.classList.contains('opened')) return;
+  el.classList.add('gift-pop');
+  setTimeout(()=>{
+    el.classList.add('opened');
+    giftsOpened++;
+    if(giftsOpened>=3){
+      document.getElementById('p5next').disabled = false;
+    }
+  }, 250);
+  sparkleBurst(document.getElementById('fxLayer'));
+}
+window.openGift = openGift;
+
+/* cake wish */
+function makeWish(){
+  document.querySelectorAll('.candle-flame').forEach(f=>f.classList.add('off'));
+  document.getElementById('wishText').style.display = 'block';
+  document.getElementById('wishBtn').disabled = true;
+  confettiBurst(document.getElementById('fxLayer'), 50);
+  sparkleBurst(document.getElementById('fxLayer'));
+}
+window.makeWish = makeWish;
+
+/* secret */
+function unlockSecret(){
+  const box = document.getElementById('secretBox');
+  box.textContent = '🔓';
+  box.style.animation = 'none';
+  const msg = document.getElementById('secretMsg');
+  msg.classList.add('show');
+  sparkleBurst(document.getElementById('fxLayer'));
+  confettiBurst(document.getElementById('fxLayer'), 30);
+}
+window.unlockSecret = unlockSecret;
+
+/* ================= MUSIC (gentle generated chime, no external file) ================= */
+let audioCtx = null;
+let musicPlaying = false;
+let musicNodes = [];
+const musicBtn = document.getElementById('musicBtn');
+
+function startAmbientMusic(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const master = audioCtx.createGain();
+  master.gain.value = 0.05;
+  master.connect(audioCtx.destination);
+  musicNodes.push(master);
+
+  const notes = [523.25, 587.33, 659.25, 783.99, 880.0]; // C major-ish pentatonic
+  function playNote(){
+    if(!musicPlaying) return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = notes[Math.floor(Math.random()*notes.length)];
+    g.gain.value = 0;
+    osc.connect(g);
+    g.connect(master);
+    const now = audioCtx.currentTime;
+    g.gain.linearRampToValueAtTime(0.5, now+0.6);
+    g.gain.linearRampToValueAtTime(0, now+2.4);
+    osc.start(now);
+    osc.stop(now+2.5);
+    setTimeout(playNote, 1400 + Math.random()*900);
+  }
+  playNote();
+}
+
+function toggleMusic(){
+  if(!musicPlaying){
+    musicPlaying = true;
+    musicBtn.classList.add('playing');
+    musicBtn.textContent = '🎵';
+    startAmbientMusic();
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  } else {
+    musicPlaying = false;
+    musicBtn.classList.remove('playing');
+    musicBtn.textContent = '🔇';
+    if(audioCtx){ audioCtx.suspend(); }
+  }
+}
+musicBtn.addEventListener('click', toggleMusic);
+
+function startMusicIfNeeded(){
+  // gentle auto-start of ambient music once we reach the big celebration, only after user has already interacted (clicked Open the Surprise)
+  if(!musicPlaying){
+    toggleMusic();
+  }
+}
+
+/* start music after first user interaction (Open the Surprise) */
+document.querySelector('#page1 .btn').addEventListener('click', ()=>{
+  // prime audio context on first gesture (won't audibly start until page7 auto-trigger or manual toggle)
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.suspend();
+  }
+}, {once:true});
+
+/* ================= LOADER ================= */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    document.getElementById('loader').classList.add('hide');
+    render();
+  }, 1200);
+});
+</script>
+</body>
+</html>
